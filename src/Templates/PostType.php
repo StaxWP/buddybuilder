@@ -48,7 +48,7 @@ final class PostType {
 	 * @return mixed
 	 */
 	public static function rest_permission( $response, $handler, $request ) {
-		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request || ! preg_match( '#^/wp/v2/bpb-templates(/|$)#', $request->get_route() ) ) {
+		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request || ! preg_match( '#^/wp/v2/bpb-templates(/|$)#i', $request->get_route() ) ) {
 			return $response;
 		}
 
