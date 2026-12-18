@@ -433,32 +433,50 @@ function bpb_is_doc_type( $id = 0 ) {
  * @return void
  */
 function bpb_load_preview_template( $name, $args = [], $echo = true ) {
-	if ( ! $name ) {
-		return;
+	$name = is_string( $name ) ? trim( $name ) : '';
+
+	// Only the plugin's own preview templates: "folder/file" names, never a path.
+	if ( ! preg_match( '#^[a-z0-9-]+(/[a-z0-9-]+)?$#', $name ) ) {
+		return false;
 	}
 
-	extract( $args );
-	$name = trim( $name );
+	$dir      = __DIR__ . '/templates/preview/';
+	$template = $dir . 'buddypress/' . $name . '.php';
 
-	$template           = __DIR__ . '/templates/preview/buddypress/' . $name . '.php';
-	$buddyboss_template = __DIR__ . '/templates/preview/buddyboss/' . $name . '.php';
-
-	if ( bpb_is_buddyboss() && file_exists( $buddyboss_template ) ) {
-		$template = $buddyboss_template;
+	if ( bpb_is_buddyboss() && file_exists( $dir . 'buddyboss/' . $name . '.php' ) ) {
+		$template = $dir . 'buddyboss/' . $name . '.php';
 	}
 
-	if ( ! file_exists( $template ) ) {
+	$template = realpath( $template );
+
+	if ( ! $template || 0 !== strpos( $template, realpath( $dir ) . DIRECTORY_SEPARATOR ) ) {
 		return false;
 	}
 
 	ob_start();
-	include $template;
+	bpb_include_template( $template, $args );
+	$html = ob_get_clean();
 
-	if ( $echo ) {
-		echo ob_get_clean();
-	} else {
-		return ob_get_clean();
+	if ( ! $echo ) {
+		return $html;
 	}
+
+	echo $html;
+}
+
+/**
+ * Include a template file with $args as its variables, in a scope of its own: an argument can never
+ * replace the caller's variables (the template name or path).
+ *
+ * @param string $__file Absolute path, already checked by the caller.
+ * @param array  $__args Template variables.
+ */
+function bpb_include_template( $__file, $__args = [] ) {
+	if ( is_array( $__args ) ) {
+		extract( $__args, EXTR_SKIP );
+	}
+
+	include $__file;
 }
 
 /**

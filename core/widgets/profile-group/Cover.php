@@ -568,8 +568,13 @@ class Cover extends \Buddy_Builder\Widgets\Base {
 		$this->add_render_attribute( 'header-cover-bg-overlay', [ 'class' => 'cover-bg-overlay' ] );
 
 		if ( bpb_is_elementor_editor() ) {
-			$settings['cover_url'] = BPB_ASSETS_URL . 'img/profile-cover-preview.png';
-			bpb_load_preview_template( 'profile-group/cover', $settings );
+			bpb_load_preview_template(
+				'profile-group/cover',
+				[
+					'cover_url'          => BPB_ASSETS_URL . 'img/profile-cover-preview.png',
+					'overlay_background' => ! empty( $settings['overlay_background'] ),
+				]
+			);
 		} else {
 			if ( bpb_is_buddyboss() ) {
 				$group_link               = bp_get_group_permalink();

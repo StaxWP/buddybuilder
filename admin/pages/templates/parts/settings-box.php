@@ -7,15 +7,15 @@ $active_post_name = false;
 ?>
 
 
-<select name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="ste-w-full">
+<select name="<?php echo esc_attr( $key ); ?>" id="<?php echo esc_attr( $key ); ?>" class="ste-w-full">
 	<option value="0"
 			selected><?php esc_html_e( '-- BuddyPress Default --', 'stax-buddy-builder' ); ?></option>
 
 	<?php if ( ! empty( $item['posts'] ) ) : ?>
 		<?php foreach ( $item['posts'] as $post ) : ?>
 
-			<option value="<?php echo $post['id']; ?>"<?php echo $post['status'] ? ' selected' : ''; ?>>
-				<?php echo $post['title']; ?>
+			<option value="<?php echo esc_attr( $post['id'] ); ?>"<?php echo $post['status'] ? ' selected' : ''; ?>>
+				<?php echo esc_html( $post['title'] ); ?>
 			</option>
 
 			<?php

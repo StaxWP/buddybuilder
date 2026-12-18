@@ -156,7 +156,7 @@ class Username extends \Buddy_Builder\Widgets\Base {
 		$settings = $this->get_settings_for_display();
 
 		if ( bpb_is_elementor_editor() ) {
-			bpb_load_preview_template( 'profile-member/username', $settings );
+			bpb_load_preview_template( 'profile-member/username', [ 'username_type' => isset( $settings['username_type'] ) ? $settings['username_type'] : '' ] );
 		} else {
 			$tag = bpb_html_tag( $settings['username_tag'] );
 			?>

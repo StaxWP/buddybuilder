@@ -27,10 +27,8 @@ class Helpers extends Singleton {
 			return;
 		}
 
-		extract( $args );
-
 		ob_start();
-		include BPB_BASE_PATH . trim( $name ) . '.php';
+		bpb_include_template( BPB_BASE_PATH . trim( $name ) . '.php', $args );
 
 		if ( $echo ) {
 			echo ob_get_clean();
