@@ -27,10 +27,14 @@ class Helpers extends Singleton {
 			return;
 		}
 
-		extract( $args );
+		$file = BPB_BASE_PATH . trim( $name ) . '.php';
 
 		ob_start();
-		include BPB_BASE_PATH . trim( $name ) . '.php';
+		( static function ( $__file, $__args ) {
+			// Template variables in their own scope, never replacing the file path.
+			extract( $__args, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract
+			include $__file;
+		} )( $file, is_array( $args ) ? $args : [] );
 
 		if ( $echo ) {
 			echo ob_get_clean();
