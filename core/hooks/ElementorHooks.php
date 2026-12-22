@@ -52,6 +52,7 @@ class ElementorHooks extends Singleton {
 
 		add_action( 'elementor/elements/categories_registered', [ $this, 'categories_registered' ] );
 		add_action( 'elementor/widgets/register', [ $this, 'widgets_registered' ] );
+		add_filter( 'elementor/widget/render_content', 'bpb_neutralize_widget_shortcodes', 10, 2 );
 		add_action( 'elementor/editor/after_enqueue_styles', [ $this, 'editor_css' ] );
 		add_action( 'elementor/editor/after_save', [ $this, 'save_buddypress_options' ], 10, 2 );
 

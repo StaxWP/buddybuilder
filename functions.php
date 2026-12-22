@@ -584,3 +584,51 @@ function appsero_init_tracker_stax_buddy_builder() {
 }
 
 add_action( 'init', 'appsero_init_tracker_stax_buddy_builder' );
+
+/**
+ * Make the shortcodes in rendered markup inert, so a later do_shortcode() pass (the_content, priority 11) prints them
+ * as text. BuddyBuilder widgets print text members type themselves (name, activity, group name, profile fields): on
+ * a page built with Elementor or blocks, a name such as "[elementor-template id=1]" would otherwise run as a
+ * shortcode for every visitor. The opening bracket of each registered shortcode becomes &#x5b; (same on screen);
+ * script and style blocks are left alone. Not &#91;: do_shortcode() turns that one back into a bracket when it ends
+ * (unescape_invalid_shortcodes), and Elementor's element cache runs a pass of its own before the page's.
+ *
+ * @param string $html Rendered markup.
+ * @return string
+ */
+function bpb_neutralize_shortcodes( $html ) {
+	global $shortcode_tags;
+
+	if ( ! is_string( $html ) || empty( $shortcode_tags ) || false === strpos( $html, '[' ) ) {
+		return $html;
+	}
+
+	$tags  = implode( '|', array_map( 'preg_quote', array_keys( $shortcode_tags ) ) );
+	$parts = preg_split( '#(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+
+	if ( ! is_array( $parts ) ) {
+		return $html;
+	}
+
+	foreach ( $parts as $index => $part ) {
+		// Even parts are markup, odd parts the script and style blocks.
+		if ( 0 === $index % 2 ) {
+			$clean           = preg_replace( '/\[(?=\[?\/?(?:' . $tags . ')(?![\w-]))/', '&#x5b;', $part );
+			$parts[ $index ] = null === $clean ? $part : $clean;
+		}
+	}
+
+	return implode( '', $parts );
+}
+
+/**
+ * Filter elementor/widget/render_content: BuddyBuilder widgets (free, Pro and third parties extending the base widget)
+ * print no runnable shortcodes. The item templates of the loops are already rendered at this point.
+ *
+ * @param string                 $content Widget markup.
+ * @param \Elementor\Widget_Base $widget  Widget.
+ * @return string
+ */
+function bpb_neutralize_widget_shortcodes( $content, $widget ) {
+	return $widget instanceof \Buddy_Builder\Widgets\Base ? bpb_neutralize_shortcodes( $content ) : $content;
+}
