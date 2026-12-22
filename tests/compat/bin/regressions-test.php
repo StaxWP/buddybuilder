@@ -1039,6 +1039,62 @@ switch ( $bpb_case ) {
 		wp_delete_user( $bpb_contrib );
 		break;
 
+	case 'shortcode-inert':
+		// Patchstack 2026-12-22 (1.9.7): a member's name such as "[elementor-template id=N]" ran as a shortcode for every
+		// visitor of a page with the Members list widget (the_content: Elementor at 9, do_shortcode at 11). Markup printed
+		// by BuddyBuilder widgets and elements carries no runnable shortcode, also after an extra do_shortcode() pass
+		// (Elementor's element cache), which turns &#91; back into a bracket.
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		add_shortcode( 'bpb_sc_probe', static function () { return 'BPBPROBERAN'; } );
+		$bpb_twice = static function ( $html ) { return do_shortcode( do_shortcode( $html ) ); };
+		$bpb_ok( false === strpos( $bpb_twice( bpb_neutralize_shortcodes( '<a>[bpb_sc_probe]</a> [[bpb_sc_probe]] [bpb_sc_probe a="1"]x[/bpb_sc_probe]' ) ), 'BPBPROBERAN' ), 'bpb_neutralize_shortcodes(): a registered shortcode does not run, also after two passes' );
+		$bpb_ok( '[not_a_shortcode] a[0]' === bpb_neutralize_shortcodes( '[not_a_shortcode] a[0]' ) && '<script>x[bpb_sc_probe]</script><style>[bpb_sc_probe]{}</style>' === bpb_neutralize_shortcodes( '<script>x[bpb_sc_probe]</script><style>[bpb_sc_probe]{}</style>' ), 'other brackets, script and style blocks are left alone' );
+		$bpb_member = wp_insert_user(
+			[
+				'user_login'   => 'bpb_sc_' . strtolower( wp_generate_password( 6, false ) ),
+				'user_pass'    => wp_generate_password(),
+				'display_name' => '[bpb_sc_probe]',
+				'role'         => 'subscriber',
+			]
+		);
+		xprofile_set_field_data( 1, $bpb_member, '[bpb_sc_probe]' );
+		bp_update_user_last_activity( $bpb_member );
+		$bpb_was                               = [ buddypress()->displayed_user->id, isset( buddypress()->displayed_user->fullname ) ? buddypress()->displayed_user->fullname : '' ];
+		buddypress()->displayed_user->id       = $bpb_member;
+		buddypress()->displayed_user->fullname = '[bpb_sc_probe]';
+		$bpb_html                              = (string) do_blocks( '<!-- wp:buddybuilder/member-username {"username_type":"full_name"} /-->' );
+		$bpb_ok( false !== strpos( $bpb_html, 'bpb_sc_probe]' ) && false === strpos( $bpb_twice( $bpb_html ), 'BPBPROBERAN' ), 'block: the member name prints as text, the shortcode in it does not run' );
+		if ( class_exists( '\\Elementor\\Plugin' ) ) {
+			$bpb_post      = (int) wp_insert_post( [ 'post_title' => 'bpb shortcode-inert', 'post_status' => 'publish', 'post_type' => 'page' ] );
+			$bpb_created[] = $bpb_post;
+			$bpb_doc       = \Elementor\Plugin::$instance->documents->get( $bpb_post );
+			$bpb_doc->set_is_built_with_elementor( true );
+			$bpb_doc->save(
+				[
+					'elements' => [
+						[
+							'id'       => 'c1',
+							'elType'   => 'container',
+							'settings' => [],
+							'elements' => [
+								[ 'id' => 'm1', 'elType' => 'widget', 'widgetType' => 'bpb-general-members-list', 'settings' => [], 'elements' => [] ],
+								[ 'id' => 'u1', 'elType' => 'widget', 'widgetType' => 'bpb-profile-member-username', 'settings' => [ 'username_type' => 'full_name' ], 'elements' => [] ],
+							],
+						],
+					],
+				]
+			);
+			$bpb_html = (string) \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $bpb_post, true );
+			$bpb_ok( 2 <= substr_count( $bpb_html, 'bpb_sc_probe]' ) && false === strpos( $bpb_twice( $bpb_html ), 'BPBPROBERAN' ), 'Elementor: the Members list and Name widgets print the name as text, the shortcode in it does not run' );
+		} else {
+			$bpb_skip( 'Elementor is not active (widgets part)' );
+		}
+		buddypress()->displayed_user->id       = $bpb_was[0];
+		buddypress()->displayed_user->fullname = $bpb_was[1];
+		remove_shortcode( 'bpb_sc_probe' );
+		wp_delete_user( $bpb_member );
+		break;
+
 	case 'card-line':
 		// One "Card" line per directory and activity row (UX review 2026-11-17, item 5): the card style with Change (the
 		// editor with the list selected), or the card layout's own item row; no card row without a card layout; no Pro

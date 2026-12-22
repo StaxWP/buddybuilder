@@ -48,6 +48,8 @@ final class Elements {
 
 		add_filter( 'allowed_block_types_all', [ __CLASS__, 'allowed_blocks' ], 10, 2 );
 		add_filter( 'buddy_builder_kit_render', [ __CLASS__, 'preview_wrapper' ], 10, 4 );
+		// Blocks and Elementor adapters: text typed by members never runs as a shortcode (the_content, do_shortcode).
+		add_filter( 'buddy_builder_kit_render', 'bpb_neutralize_shortcodes', 20 );
 		add_filter( 'render_block_buddybuilder/directory-filters', [ __CLASS__, 'filters_order_class' ], 10, 2 );
 		add_action( 'enqueue_block_editor_assets', [ __CLASS__, 'editor_assets' ] );
 		add_action( 'enqueue_block_editor_assets', [ __CLASS__, 'hide_from_inserter' ] );
