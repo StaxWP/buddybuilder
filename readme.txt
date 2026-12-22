@@ -4,7 +4,7 @@ Tags: elementor, buddypress, buddyboss, community builder, buddypress builder
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.9.7
+Stable tag: 1.9.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,6 +120,9 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/sta
 3. **Multiple Templates** — create unlimited templates and set the active one
 
 == Changelog ==
+
+= 1.9.8 =
+* Security: text typed by members (name, activity, group name, profile fields) never runs as a shortcode in BuddyBuilder widgets. On a page with the Members, Groups or Activity list widget, a member could put a shortcode in their profile name and have it run for every visitor.
 
 = 1.9.7 =
 * Security: Elementor editor previews of the Cover (member and group) and Name/Username widgets load only their own preview template with fixed values. A Contributor could save extra widget settings that made the preview load another plugin file and run JavaScript in the browser of an administrator or editor opening their post.
@@ -332,6 +335,9 @@ Enable/disable the feature by editing the members/groups navigation widget
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.9.8 =
+Security fix: member names and other member text can no longer run shortcodes in BuddyBuilder widgets. Recommended for all users.
 
 = 1.9.7 =
 Security fix for the Elementor editor preview of the Cover and Name/Username widgets. Recommended for all users.
